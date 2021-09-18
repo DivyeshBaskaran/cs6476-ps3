@@ -1,4 +1,4 @@
-# Problem Set 3: Introduction to AR
+# Problem Set 3: Introduction to AR and Image Mosaic
 
 ## NOTE: Please refer to the PDF file for instructions. GitHub markdown does not render formulae and algorithms correctly. The information is identical between the markdown and PDF, but the PDF renders more cleanly.
 
