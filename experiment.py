@@ -261,16 +261,7 @@ def part_5_b():
     helper_for_part_4_and_5(video_file, fps, frame_ids, "ps3-5-b", 4, True)
 
 
-def part_5_c():
-
-    print("\nPart 6:")
-
-    video_file = "ps3-4-a.mp4"
-    my_video = "my-ad.mp4"  # Place your video in the input_video directory
-    frame_ids = [355, 555, 725]
-    fps = 40
-
-    # Todo: Complete this part on your own.
+    
 
 def part_6(path1, path2):
     Mouse_Click_Correspondence().driver(path1, path2)
