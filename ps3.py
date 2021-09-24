@@ -347,12 +347,28 @@ class Automatic_Corner_Detection(object):
             
 
     def nms_maxpool_numpy(self, R: np.ndarray, k, ksize):
-
+        """Pooling function that takes in an array input
+        Args:
+            R (np.ndarray): Harris Response Map
+            k (int): the number of corners that are to be detected with highest probability
+            ksize (int): pooling size
+        Return:
+            x: x indices of the corners
+            y: y indices of the corners
+        """
+    
         raise NotImplementedError
         return x, y
 
     def harris_corner(self,image_bw, k=100):
-        
+        """Harris Corner Detection Function that takes in an image and detects the most likely k corner points.
+        Args:
+            image_bw (np.array): black and white image
+            k (int): top k number of corners with highest probability to be detected by Harris Corner
+        RReturn:
+            x: x indices of the top k corners
+            y: y indices of the top k corners
+        """   
         raise NotImplementedError
         return x, y
 
