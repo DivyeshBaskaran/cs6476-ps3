@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 from matplotlib import pyplot as plt
 
 from ps3 import *
+import ps3
 
 IMG_DIR = "input_images"
 VID_DIR = "input_videos"
