@@ -313,7 +313,17 @@ class Automatic_Corner_Detection(object):
         return sx2, sy2, sxsy
 
     def harris_response_map(self, image_bw, ksize=7, sigma=5, alpha=0.05):
-
+        '''
+        Harris Corner Response Map
+        Parameters:
+            image_bw: np.array, Greyscale Image
+            ksize: int, size of gaussian
+            sigma: int, sigma for gaussian blurring
+            alpha: float, trace constant
+        Returns:
+            R: np.array, normalized response map calculated
+        '''    
+        
         raise NotImplementedError
         return R
 
