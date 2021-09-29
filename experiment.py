@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 from matplotlib import pyplot as plt
 
 from ps3 import *
+import ps3
 
 IMG_DIR = "input_images"
 VID_DIR = "input_videos"
@@ -478,10 +479,10 @@ if __name__ == '__main__':
     part_4_b()
     part_5_a()
     part_5_b()
-    part_5_c()
     
-    path1 = IMG_DIR + r'\everest1.jpg'
-    path2 = IMG_DIR + r'\everest2.jpg'
+    path1 = os.path.join(IMG_DIR, "everest1.jpg")
+    path2 = os.path.join(IMG_DIR, "everest2.jpg")
+#     part_6()  # use this when you generate p1.npy and p2.npy
 
     #Part 7
     homography_parameters = part_7()
