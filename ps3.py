@@ -6,7 +6,7 @@ import numpy as np
 
 import cv2
 import numpy as np
-#from typing import Tuple
+from typing import Tuple
 
 
 class Mouse_Click_Correspondence(object):
@@ -57,7 +57,7 @@ class Mouse_Click_Correspondence(object):
             r = self.img[y, x, 2]
             cv2.putText(self.img, str(b) + ',' +
                         str(g) + ',' + str(r),
-                        (x, y), font, 1,
+                        (x2, y2), font, 1,
                         (255, 255, 0), 2)
             cv2.imshow('image 1', self.img)
 
@@ -105,6 +105,17 @@ class Mouse_Click_Correspondence(object):
     # driver function
     def driver(self,path1,path2):
         # reading the image
+        # path = r'D:\GaTech\TA - CV\ps05\ps05\ps5-1-b-1.png'
+        #path1 = r'1a_notredame.jpg'
+        #path2 = r'1b_notredame.jpg'
+
+
+        #path1 = self.path1
+        #path2 = self.path2
+
+        # path1 = r'crop1.jpg'
+        # path2 = r'crop2.jpg'
+
         self.img = cv2.imread(path1, 1)
         self.img2 = cv2.imread(path2, 2)
 
@@ -120,6 +131,7 @@ class Mouse_Click_Correspondence(object):
         cv2.setMouseCallback('image 2', self.click_event2)
 
         # wait for a key to be pressed to exit
+
         cv2.waitKey(0)
         # close the window
         cv2.destroyAllWindows()
@@ -176,7 +188,7 @@ def get_corners_list(image):
 def find_markers(image, template=None):
     """Finds four corner markers.
 
-    Use a combination of circle finding and/or corner finding and/or convolution to find the
+    Use a combination of circle finding and convolution to find the
     four markers in the image.
 
     Args:
@@ -288,189 +300,121 @@ class Automatic_Corner_Detection(object):
             ]).astype(np.float32)
 
 
-    def filter(self, img, filter, padding=(0,0)):
-        
-        raise NotImplementedError
-        return output
 
     def gradients(self, image_bw):
+        '''Use convolution with Sobel filters to calculate the image gradient at each
+            pixel location
+            Input -
+            :param image_bw: A numpy array of shape (M,N) containing the grayscale image
+            Output -
+            :return Ix: Array of shape (M,N) representing partial derivatives of image
+                    in x-direction
+            :return Iy: Array of shape (M,N) representing partial derivative of image
+                    in y-direction
+        '''
 
         raise NotImplementedError
+
         return Ix, Iy
 
-    def get_gaussian(self, ksize, sigma):
 
-        raise NotImplementedError
-        return kernel
 
-    
     def second_moments(self, image_bw, ksize=7, sigma=10):
+        """ Compute second moments from image.
+            Compute image gradients, Ix and Iy at each pixel, the mixed derivatives and then the
+            second moments (sx2, sxsy, sy2) at each pixel,using convolution with a Gaussian filter. You may call the
+            previously written function for obtaining the gradients here.
+            Input -
+            :param image_bw: array of shape (M,N) containing the grayscale image
+            :param ksize: size of 2d Gaussian filter
+            :param sigma: standard deviation of Gaussian filter
+            Output -
+            :return sx2: np array of shape (M,N) containing the second moment in x direction
+            :return sy2: np array of shape (M,N) containing the second moment in y direction
+            :return sxsy: np array of shape (M,N) containing the second moment in the x then the
+                    y direction
+        """
 
         sx2, sy2, sxsy = None, None, None
-        Ix, Iy = self.gradients(image_bw)
 
         raise NotImplementedError
+
         return sx2, sy2, sxsy
 
+
     def harris_response_map(self, image_bw, ksize=7, sigma=5, alpha=0.05):
-        '''
-        Harris Corner Response Map
-        Parameters:
-            image_bw: np.array, Greyscale Image
-            ksize: int, size of gaussian
-            sigma: int, sigma for gaussian blurring
-            alpha: float, trace constant
-        Returns:
-            R: np.array, normalized response map calculated
-        '''    
-        
+        """Compute the Harris cornerness score at each pixel (See Szeliski 7.1.1)
+            R = det(M) - alpha * (trace(M))^2
+            where M = [S_xx S_xy;
+                       S_xy  S_yy],
+                  S_xx = Gk * I_xx
+                  S_yy = Gk * I_yy
+                  S_xy  = Gk * I_xy,
+            and * is a convolutional operation over a Gaussian kernel of size (k, k).
+            (You can verify that this is equivalent to taking a (Gaussian) weighted sum
+            over the window of size (k, k), see how convolutional operation works here:
+                http://cs231n.github.io/convolutional-networks/)
+            Ix, Iy are simply image derivatives in x and y directions, respectively.
+            You may find the Pytorch function nn.Conv2d() helpful here.
+            Input-
+            :param image_bw: array of shape (M,N) containing the grayscale image
+            :param ksize: size of 2d Gaussian filter
+            :param sigma: standard deviation of gaussian filter
+            :param alpha: scalar term in Harris response score
+            Output-
+            :return R: np array of shape (M,N), indicating the corner score of each pixel.
+            """
+
+
         raise NotImplementedError
+
         return R
 
-    def pool2d(self, A, kernel_size, stride, padding, pool_mode='max'):
-        '''
-        2D Pooling
-        Parameters:
-            A: input 2D array
-            kernel_size: int, the size of the window
-            stride: int, the stride of the window
-            padding: int, implicit zero paddings on both sides of the input
-            pool_mode: string, 'max' or 'avg'
-        '''
-        # Padding
-        A = np.pad(A, padding, mode='constant')
 
-        # Window view of A
-        output_shape = ((A.shape[0] - kernel_size)//stride + 1,
-                        (A.shape[1] - kernel_size)//stride + 1)
-        kernel_size = (kernel_size, kernel_size)
-        A_w = np.lib.stride_tricks.as_strided(A, shape = output_shape + kernel_size, 
-                            strides = (stride*A.strides[0],
-                                    stride*A.strides[1]) + A.strides)
-        A_w = A_w.reshape(-1, *kernel_size)
-
-        # Return the result of pooling
-        if pool_mode == 'max':
-            return A_w.max(axis=(1,2)).reshape(output_shape)
-        elif pool_mode == 'avg':
-            return A_w.mean(axis=(1,2)).reshape(output_shape)
-            
-
-    def nms_maxpool_numpy(self, R: np.ndarray, k, ksize):
-        """Pooling function that takes in an array input
+    def nms_maxpool(self, R, k, ksize):
+        """ Get top k interest points that are local maxima over (ksize,ksize)
+        neighborhood.
+        One simple way to do non-maximum suppression is to simply pick a
+        local maximum over some window size (u, v). Note that this would give us all local maxima even when they
+        have a really low score compare to other local maxima. It might be useful
+        to threshold out low value score before doing the pooling.
+        Threshold globally everything below the median to zero, and then
+        MaxPool over a 7x7 kernel. This will fill every entry in the subgrids
+        with the maximum nearby value. Binarize the image according to
+        locations that are equal to their maximum. Multiply this binary
+        image, multiplied with the cornerness response values.
         Args:
-            R (np.ndarray): Harris Response Map
-            k (int): the number of corners that are to be detected with highest probability
-            ksize (int): pooling size
-        Return:
-            x: x indices of the corners
-            y: y indices of the corners
+            R: np array of shape (M,N) with score response map
+            k: number of interest points (take top k by confidence)
+            ksize: kernel size of max-pooling operator
+        Returns:
+            x: np array of shape (k,) containing x-coordinates of interest points
+            y: np array of shape (k,) containing y-coordinates of interest points
         """
-    
-        raise NotImplementedError
-        return x, y
 
-    def harris_corner(self,image_bw, k=100):
-        """Harris Corner Detection Function that takes in an image and detects the most likely k corner points.
-        Args:
-            image_bw (np.array): black and white image
-            k (int): top k number of corners with highest probability to be detected by Harris Corner
-        RReturn:
-            x: x indices of the top k corners
-            y: y indices of the top k corners
-        """   
+
+
         raise NotImplementedError
+
         return x, y
 
 
+    def harris_corner(self, image_bw, k=100):
+        """
+            Implement the Harris Corner detector. You can call harris_response_map(), nms_maxpool() functions here.
+            Input-
+            :param image_bw: array of shape (M,N) containing the grayscale image
+            :param k: maximum number of interest points to retrieve
+            Output-
+            :return x: np array of shape (p,) containing x-coordinates of interest points
+            :return y: np array of shape (p,) containing y-coordinates of interest points
+            """
 
+        raise NotImplementedError
 
-    def calculate_num_ransac_iterations(
-            self,prob_success: float, sample_size: int, ind_prob_correct: float):
+        return x1, y1
 
-        num_samples = None
-
-        p = prob_success
-        s = sample_size
-        e = 1 - ind_prob_correct
-
-        num_samples = np.log(1 - p) / np.log(1 - (1 - e) ** s)
-        print('Num of iterations', int(num_samples))
-
-        return int(round(num_samples))
-
-
-
-
-    def ransac_homography_matrix(self, matches_a: np.ndarray, matches_b: np.ndarray):
-
-        p = 0.999
-        s = 8
-        sample_size_iter = 8
-        e = 0.5
-        threshold = 1
-        numi = self.calculate_num_ransac_iterations(p, s, e)
-
-        org_matches_a = matches_a
-        org_matches_b = matches_b
-        print('matches', org_matches_a.shape, org_matches_b.shape)
-        matches_a = np.hstack([matches_a, np.ones([matches_a.shape[0], 1])])
-        matches_b = np.hstack([matches_b, np.ones([matches_b.shape[0], 1])])
-        in_list = []
-        in_sum = 0
-        best_in_sum = -99
-        inliers = []
-        final_inliers = []
-
-        y = Image_Mosaic().get_homography_parameters(org_matches_b, org_matches_a)
-
-        best_F = np.full_like(y, 1)
-        choice = np.random.choice(org_matches_a.shape[0], sample_size_iter)
-        print('s',org_matches_b[choice].shape,matches_b[choice].shape)
-        best_inliers = np.dot(matches_a[choice], best_F) - matches_b[choice]
-        print('inliers shape',best_inliers.shape,best_inliers)
-
-        count = 0
-        for i in range(min(numi, 20000)):
-            
-            choice = np.random.choice(org_matches_a.shape[0], sample_size_iter)
-            match1, match2 = matches_a[choice], matches_b[choice]
-
-
-            F = Image_Mosaic().get_homography_parameters(match2, match1)
-
-            count += 1
-            inliers = np.dot(matches_a[choice], F)- matches_b[choice]
-
-            inliers = inliers[np.where(abs(inliers) <= threshold)]
-
-            in_sum = abs(inliers.sum())
-            best_in_sum = max(in_sum, best_in_sum)
-            best_inliers = best_inliers if in_sum < best_in_sum else inliers
-
-            if abs(in_sum) >= best_in_sum:
-                # helper to debug
-                # print('insum', in_sum)
-                pass
-
-            best_F = best_F if abs(in_sum) < abs(best_in_sum) else F
-
-
-        for j in range(matches_a.shape[0]):
-            final_liers = np.dot(matches_a[j], best_F) - matches_b[j]
-            final_inliers.append(abs(final_liers) < threshold)
-
-        final_inliers = np.stack(final_inliers)
-
-        inliers_a = org_matches_a[np.where(final_inliers[:,0]==True) and np.where(final_inliers[:,1]==True)]
-        inliers_b = org_matches_b[np.where(final_inliers[:,0]==True) and np.where(final_inliers[:,1]==True)]
-
-        print('best F', best_F.shape, inliers_a.shape, inliers_b.shape, best_F, inliers_a, inliers_b)
-
-        return best_F, inliers_a, inliers_b
-
-
-
+  
 
 
 
@@ -479,21 +423,35 @@ class Image_Mosaic(object):
     def __int__(self):
         pass
     
-    def image_warp_inv(self, im_src, im_dst, homography):
+    def image_warp_inv(self, im_src, im_dst, H):
+        '''
+        Input -
+        :param im_src: Image 1
+        :param im_dst: Image 2
+        :param H: numpy ndarray - 3x3 homography matrix
+        Output -
+        :return: Inverse Warped Resulting Image
+        '''
+
+
         raise NotImplementedError
+
+        return warped_img
+
 
     def output_mosaic(self, img_src, img_warped):
-        
+        '''
+        Input -
+        :param img_src: Image 1
+        :param img_warped: Warped Image
+        Output -
+        :return: Output Image Mosiac
+        '''
+
+
         raise NotImplementedError
+
         return im_mos_out
-
-    def get_homography_parameters(self, points2, points1):
-        """
-        leverage your previous implementation of 
-        find_four_point_transform() for this part.
-        """
-        raise NotImplementedError
-
 
 
 
