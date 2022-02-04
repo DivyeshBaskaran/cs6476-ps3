@@ -20,8 +20,7 @@ Additionally, you will also learn how to insert images within images and stitch 
 
 
 All tests in the autograder generate random scenes each time you submit your ps3.py script. Your functions should only return the information specified in each method's description located in ps3.py. 
-FAQs can be found in [[FAQ.md]]
-Instructions in 
+FAQs can be found in [FAQ.md](FAQ.md) and instructions in [README.md](README.md) and [README.pdf](README.pdf).
  
 
 ### Part 1: Markers detection tests
