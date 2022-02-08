@@ -164,7 +164,7 @@ def euclidean_distance(p0, p1):
     Return:
         float: The distance between points
     """
-    
+
     raise NotImplementedError
     return 0.0
 
@@ -198,7 +198,7 @@ def find_markers(image, template=None):
         list: List of four (x, y) tuples
             in the order [top-left, bottom-left, top-right, bottom-right]
     """
-    
+
     raise NotImplementedError
     return out_list
 
@@ -224,7 +224,8 @@ def draw_box(image, markers, thickness=1):
 def project_imageA_onto_imageB(imageA, imageB, homography):
     """Using the four markers in imageB, project imageA into the marked area.
 
-    Use your find_markers method to find the corners.
+    You should have used your find_markers method to find the corners and then
+    compute the homography matrix prior to using this function.
 
     Args:
         image (numpy.array of uint8): image array
@@ -275,7 +276,7 @@ def video_frame_generator(filename):
 
     # TODO
     raise NotImplementedError
-    
+
     # Close video (release) and yield a 'None' value. (add 2 lines)
     video.release()
     yield None
@@ -414,7 +415,7 @@ class Automatic_Corner_Detection(object):
 
         return x1, y1
 
-  
+
 
 
 
@@ -422,7 +423,7 @@ class Image_Mosaic(object):
 
     def __int__(self):
         pass
-    
+
     def image_warp_inv(self, im_src, im_dst, H):
         '''
         Input -
