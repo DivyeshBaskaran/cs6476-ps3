@@ -90,7 +90,7 @@ A: ```"numpy", "scipy", "cv2", "scipy.ndimage", "scipy.ndimage.rotate", "matplot
 Q: What functions are allowed? \
 A: Few of the functions(that students have asked/used in the previous semesters) that are allowed are below.  
 But understand these functions before you use them.
-```cv2.cornerHarris, cv2.matchTemplate, numpy.rot90, cv2.pyrDown(), cv2.remap, SimpleBlobDetector, all linalg functions, cv2.fillPoly, cv2.cornerEigenValsAndVecs, approxPolyDP, scipy.ndimage.rotate...```
+```cv2.matchTemplate, numpy.rot90, cv2.pyrDown(), cv2.remap, SimpleBlobDetector, all linalg functions, cv2.fillPoly, cv2.cornerEigenValsAndVecs, approxPolyDP, scipy.ndimage.rotate...```
 
 
 If you use cv2.remap, be sure to use the keyward arg for destination, as assignment may not always work, ex. cv2.remap(...,dst=imageB_copy,...)
