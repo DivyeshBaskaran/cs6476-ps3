@@ -106,3 +106,20 @@ A: Red.
 
 Q. What is the video grading criteria?  \
 A: You need to be within 2 pixel tolerance at least 80% of the times. For the rest of the cases, it will be partially graded.
+
+NOTE:
+Below is the allowed imports for PS3
+`"numpy", "scipy", "cv2", "scipy.ndimage", "scipy.stats", "scipy.ndimage.rotate",
+"matplotlib", "math", "itertools", "itertools.combinations", "collections",
+"random", "enum", "time", 
+"scipy.cluster", "matplotlib.pyplot", "scipy.cluster.vq.kmeans",
+"numpy.linalg", "operator.itemgetter", "scipy.optimize",
+"scipy.signal", "cv2.filter2d",
+"scipy.spatial.distance", "scipy.cluster.vq.kmeans2", "scipy.signal.convolve2d",
+"scipy.ndimage.interpolation.rotate",
+"PIL", "typing", "typing.Tuple"
+`
+
+What this means is that you can only do
+```import xyz as abc```
+Where `xyz` HAS to be from one of the functions below. 
