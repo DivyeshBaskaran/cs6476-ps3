@@ -356,7 +356,6 @@ class Automatic_Corner_Detection(object):
             over the window of size (k, k), see how convolutional operation works here:
                 http://cs231n.github.io/convolutional-networks/)
             Ix, Iy are simply image derivatives in x and y directions, respectively.
-            You may find the Pytorch function nn.Conv2d() helpful here.
             Input-
             :param image_bw: array of shape (M,N) containing the grayscale image
             :param ksize: size of 2d Gaussian filter
