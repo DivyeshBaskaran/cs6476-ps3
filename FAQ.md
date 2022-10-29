@@ -13,7 +13,7 @@ A: you can return the points in the requested order [top-left, bottom-left, top-
 
 ### Part 3:
 Q: It seems part 3, 4, 5 all depend on accurately identifying the markers. If one marker fail, will I still receive partial grades even if these questions do not ask for markers directly? \
-A: The corners should be in the marker area. Part2 and 3: -1 per missed corner. Part 4: -0.25 per missed corner. Part 5: -0.5 if one corner missed.
+A: The corners should be in the marker area. Part2 through 5: -1 per missed corner. 
 
 ### Part 4:
 Q: For the video portion of the assignment, will it okay for "a few" frames to glitch out, or do we need to meet the "within-the-rectangles" requirement for 100% of the frames ? \
