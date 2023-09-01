@@ -10,10 +10,15 @@ A: The rectangle corners have to be in the marker areas.
 Q: How should we handle the "ps3-2-c_base.jpg" image that is rotated 90 degrees in terms of "top left" or "bottom right"? \
 A: you can return the points in the requested order [top-left, bottom-left, top-right, bottom-right] as they appear in the image. And then draw the rectangle.
 
+Q: Draw box errors:
+A: Please check if [255, 255, 0] works, or [0, 0, 255].
+
 
 ### Part 3:
 Q: It seems part 3, 4, 5 all depend on accurately identifying the markers. If one marker fail, will I still receive partial grades even if these questions do not ask for markers directly? \
 A: The corners should be in the marker area. Part2 through 5: -1 per missed corner. 
+
+NOTE: Please make sure the the coordinates passed are in the right order.
 
 ### Part 4:
 Q: For the video portion of the assignment, will it okay for "a few" frames to glitch out, or do we need to meet the "within-the-rectangles" requirement for 100% of the frames ? \
@@ -94,7 +99,7 @@ But understand these functions before you use them.
 
 
 If you use cv2.remap, be sure to use the keyward arg for destination, as assignment may not always work, ex. cv2.remap(...,dst=imageB_copy,...)
-
+You may use cv2.findHomography ONLY for Part 9.
 
 Q: What is the order for the corners? \
 A: ```[top-left, bottom-left, top-right, bottom-right]```
@@ -117,9 +122,13 @@ Below is the allowed imports for PS3
 "scipy.signal", "cv2.filter2d",
 "scipy.spatial.distance", "scipy.cluster.vq.kmeans2", "scipy.signal.convolve2d",
 "scipy.ndimage.interpolation.rotate",
-"PIL", "typing", "typing.Tuple"
+"PIL", "typing", "typing.Tuple", cv2.findContours
+cv2.minEnclosingCircle
+cv2.cornerHarris
 `
 
 What this means is that you can only do
 ```import xyz as abc```
 Where `xyz` HAS to be from one of the functions below. 
+
+Gradescope timeout: Please check if there is a function in your code that is taking very long to run and optimize it. Autograder runs your code on 5-10 samples, and timeout is set at 20 mins. 
