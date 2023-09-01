@@ -62,6 +62,8 @@ cv2.warpPerspective
 cv2.goodFeaturesToTrack
 cv2.warpAffine
 ```
+Allowed functions can be found in FAQs.md
+
 This list may change as we find more examples so when in doubt please ask. In the event that you are using these functions you will see a warning message in your submission. You will receive zero points if you use any of these functions in the assignment.
 
 
