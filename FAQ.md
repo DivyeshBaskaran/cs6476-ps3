@@ -124,7 +124,7 @@ Below is the allowed imports for PS3
 "scipy.ndimage.interpolation.rotate",
 "PIL", "typing", "typing.Tuple", cv2.findContours
 cv2.minEnclosingCircle
-cv2.cornerHarris
+cv2.cornerHarris (for P8, P9)
 `
 
 What this means is that you can only do
