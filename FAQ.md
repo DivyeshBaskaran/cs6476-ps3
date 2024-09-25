@@ -99,7 +99,7 @@ But understand these functions before you use them.
 
 
 If you use cv2.remap, be sure to use the keyward arg for destination, as assignment may not always work, ex. cv2.remap(...,dst=imageB_copy,...)
-You may use cv2.findHomography ONLY for Part 9.
+
 
 Q: What is the order for the corners? \
 A: ```[top-left, bottom-left, top-right, bottom-right]```
