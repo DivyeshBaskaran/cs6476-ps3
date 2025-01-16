@@ -420,7 +420,7 @@ class Automatic_Corner_Detection(object):
 
 class Image_Mosaic(object):
 
-    def __int__(self):
+    def __init__(self):
         pass
 
     def image_warp_inv(self, im_src, im_dst, H):
