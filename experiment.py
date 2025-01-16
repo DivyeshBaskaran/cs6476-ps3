@@ -48,7 +48,7 @@ def helper_for_part_4_and_5(video_name, fps, frame_ids, output_prefix,
 
     while image is not None:
 
-        print("Processing fame {}".format(frame_num))
+        print("Processing frame {}".format(frame_num))
 
         markers = ps3.find_markers(image, template)
 
