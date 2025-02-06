@@ -57,7 +57,7 @@ class Mouse_Click_Correspondence(object):
             r = self.img[y, x, 2]
             cv2.putText(self.img, str(b) + ',' +
                         str(g) + ',' + str(r),
-                        (x2, y2), font, 1,
+                        (x, y), font, 1,
                         (255, 255, 0), 2)
             cv2.imshow('image 1', self.img)
 
@@ -117,7 +117,7 @@ class Mouse_Click_Correspondence(object):
         # path2 = r'crop2.jpg'
 
         self.img = cv2.imread(path1, 1)
-        self.img2 = cv2.imread(path2, 2)
+        self.img2 = cv2.imread(path2, 1)
 
         # displaying the image
         cv2.namedWindow("image 1", cv2.WINDOW_NORMAL)
