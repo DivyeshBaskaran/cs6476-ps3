@@ -227,14 +227,14 @@ class AssignmentTests(unittest.TestCase):
                                                (self.width, self.height))
 
         # Test the entire image total value difference
-        diff = ssim(ret_image, comparison_image, 1e-3, 1e-3)
+        similarity = ssim(ret_image, comparison_image, 1e-3, 1e-3)
 
         acceptable_ssim = 0.95
 
-        error_msg = "Warp is too far from expected result (diff={})".format(
-            diff)
+        error_msg = "Warp is too far from expected result (similarity={})".format(
+            similarity)
 
-        self.assertTrue(diff >= acceptable_ssim, msg=error_msg)
+        self.assertTrue(similarity >= acceptable_ssim, msg=error_msg)
 
 
 if __name__ == "__main__":
