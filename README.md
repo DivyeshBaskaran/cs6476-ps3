@@ -363,10 +363,6 @@ Gaussian Blur after Padding (padding removed afterward blurring) provides a much
 
 ### Autograder:
 
-Q: What are the banned functions?
-
-A: ```cv2.findHomography, cv2.getPerspectiveTransform, cv2.findFundamentalMat, cv2.warpPerspective, cv2.goodFeaturesToTrack, cv2.warpAffine()```
-
 Q: What packages are allowed to be imported?
 
 A: ```"numpy", "scipy", "cv2", "scipy.ndimage", "scipy.ndimage.rotate", "matplotlib", "math", "itertools", "itertools.combinations", "collections", "random", "enum", "time"```
