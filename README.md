@@ -84,7 +84,7 @@ They have hired you to produce the necessary software to make this happen! They 
 
 The first task is to identify the markers for this Augmented Reality exercise. In real practice, markers can be used (in the form of unique pictures) that stand out from the background of an image. Below is an image with four markers.
 
-(Fig 1)
+<img width="878" alt="Fig1" src="https://github.gatech.edu/OMSCS6476-Spring2025/PS3/assets/40258/9577912a-acf3-4230-9e3b-c084743e9b4b">
 
 Notice that they contain a cross-section bounded by a circle. The cross-section is useful in that it forms a distinguished corner. In this section, you will create a function/set of functions that can detect these markers, as shown above. You will use the images provided to detect the (x, y) center coordinates of each of these markers in the image. The position should be represented by the center of the marker (where the cross-section is). To approach this problem you should consider using techniques like detecting circles in the image, detecting corners and/or detecting a template.
 
@@ -94,15 +94,15 @@ You will use the function `mark_location(image, pt)` in experiment.py to create 
 
 Each marker should present its location similar to this:
 
-(Fig 2)
+<img width="358" alt="Fig2" src="https://github.gatech.edu/OMSCS6476-Spring2025/PS3/assets/40258/44199555-15fd-45ee-a3ad-12c1f94d8983">
 
 Images like the one above may not be that hard to solve. However, in a real-life scene, it proves to be much more difficult. Make sure your methods are robust enough to also locate the markers in images like the one below, where there could be other objects in the scene:
 
-(Fig 3)
+<img width="884" alt="Fig3" src="https://github.gatech.edu/OMSCS6476-Spring2025/PS3/assets/40258/9bfc9ca5-e17d-48c3-af3a-b6e7751f3a4a">
 
 Let’s step it up. Now that you can detect markers on a blank background, assume there is “noise” in the scene (i.e. rain, fog, etc.). This helps ensure that our advertisements can be placed reliably in the scene.
 
-(Fig 4)
+<img width="888" alt="Fig4" src="https://github.gatech.edu/OMSCS6476-Spring2025/PS3/assets/40258/6c2feb39-9bc3-461d-a51d-f209d41d6bc8">
 
 All tests in this part start by creating an image with a white background. Second, four markers are placed in random locations simulating the scenes that are present in the input_images directory.
 - find_markers on empty background (similar to sim_clear_scene.jpg)
@@ -115,7 +115,7 @@ All tests in this part start by creating an image with a white background. Secon
 
 Now that you have a working method to detect markers in simulated scenes, you will adapt it to identify these same markers in real scenes like the image shown below. Use the images provided to essentially repeat the task of section 1 above and draw a box (four 1-pixel wide lines, RED color) where the box corners touch the marker centers.
 
-(Fig 5)
+<img width="752" alt="Fig5" src="https://github.gatech.edu/OMSCS6476-Spring2025/PS3/assets/40258/75042598-48bb-4bd3-b593-253d585381e6">
 
 **Code**: Complete `draw_box(image, markers)`
 
@@ -128,13 +128,13 @@ A blank image and four random marker points are generated. Your output should re
 
 Now that you know where the billboard markers are located in the scene, we want to add the marketing image. The advertising company requires that their client’s billboard image is visible from all possible angles since you are not just driving straight into the advertisements. Unphased, you know enough about computer vision to introduce projective geometry. The next task will use the information obtained in the previous section to compute a transformation matrix `H`. This matrix will allow you to project a set of points (x, y) to another plane represented by the points (x’, y’) in a 2D view. In other words, we are looking at the following operation:
 
-(Fig 6)
+<img width="361" alt="Fig6" src="https://github.gatech.edu/OMSCS6476-Spring2025/PS3/assets/40258/75bf5101-572e-417c-9ee3-f0621739d121">
 
 In this case, the 3x3 matrix is a *homography*, also known as a *perspective transform* or *projective transform*. There are eight unknowns, **a** through **h**, and **i** is 1. If we have four pairs of corresponding `(u,v) <==> (u',v')` points, we can solve for the homography.
 
 The objective here is to insert an image in the rectangular area that the markers define. This insertion should be robust enough to support cases where the markers are not in an orthogonal plane from the point of view and present rotations. Here are two examples of what you should achieve:
 
-(Fig 7)
+<img width="989" alt="Fig7" src="https://github.gatech.edu/OMSCS6476-Spring2025/PS3/assets/40258/29b49da7-128b-4432-9850-8110a48d7358">
 
 When implementing `project_imageA_onto_imageB()` you will have to make the design choice between forward or backward warping. To make the best choice, you should test both approaches and comment in the report on what helped you choose one method over the other. (Note: to better see differences between the two methods you should pick a marketing image with low resolution).
 
