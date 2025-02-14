@@ -210,7 +210,7 @@ In this task, you will be completing the code to perform the final image stitchi
 * `output_mosaic()`
 Recall concepts from Projective Geometry section.
 
-**Report**: Place the generated panorama image into **ps3-9-1** (9: Image Stitching)
+**Report**: Place the generated panorama (`image_mosaic_a`) into **ps3-9-1** (9: Image Stitching)
 
 ## Part 8: Automatic Correspondence Point Detection
 
