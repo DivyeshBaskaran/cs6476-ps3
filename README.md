@@ -302,7 +302,7 @@ A: We do run the code. For those parts you should be able to optimize the code t
 ### Part 8:
 There are two parts to the Part 8 Harris Corner Detection. You need both functions to pass the test in Autograder:
 harris_response_map: Follow the algorithm in Module 4A-L2
-You may wish to normalize the response map after getting it from harris_response_map before non-maximum suppression, so the maximum confidence would be 1.0 and easier to debug by converting to percentage.
+Normalize the response map to a 0-1 range after getting it from harris_response_map, so the maximum confidence is 1.0 and easier to debug by converting to percentage.
 nms_maxpool_numpy: 
 - Suppress any point below the median
 - maxpool in 2d with padding so that the output of the maxpool is same size as the non-padded Response Map. Use a ksize of 7.
