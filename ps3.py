@@ -1,17 +1,11 @@
-"""
-CS6476 Assignment 3 imports. Only Numpy and cv2 are allowed.
-"""
+"""CS6476 Problem Set 3 starter code."""
 import cv2
 import numpy as np
-
-import cv2
-import numpy as np
-from typing import Tuple
 
 
 class Mouse_Click_Correspondence(object):
 
-    def __init__(self,path1='',path2='',img1='',img2=''):
+    def __init__(self, path1='', path2='', img1='', img2=''):
         self.sx1 = []
         self.sy1 = []
         self.sx2 = []
@@ -22,15 +16,15 @@ class Mouse_Click_Correspondence(object):
         self.path2 = path2
 
 
-    def click_event(self,event, x, y, flags, params):
+    def click_event(self, event, x, y, flags, params):
         # checking for left mouse clicks
         if event == cv2.EVENT_LBUTTONDOWN:
             # displaying the coordinates
             # on the Shell
             print('x y', x, ' ', y)
 
-            sx1=self.sx1
-            sy1=self.sy1
+            sx1 = self.sx1
+            sy1 = self.sy1
 
             sx1.append(x)
             sy1.append(y)
@@ -63,14 +57,14 @@ class Mouse_Click_Correspondence(object):
 
         # driver function
 
-    def click_event2(self,event2, x2, y2, flags, params):
+    def click_event2(self, event2, x2, y2, flags, params):
         # checking for left mouse clicks
         if event2 == cv2.EVENT_LBUTTONDOWN:
             # displaying the coordinates
             # on the Shell
             print('x2 y2', x2, ' ', y2)
 
-            sx2= self.sx2
+            sx2 = self.sx2
             sy2 = self.sy2
 
             sx2.append(x2)
@@ -103,7 +97,7 @@ class Mouse_Click_Correspondence(object):
             cv2.imshow('image 2', self.img2)
 
     # driver function
-    def driver(self,path1,path2):
+    def driver(self, path1, path2):
         # reading the image
         # path = r'D:\GaTech\TA - CV\ps05\ps05\ps5-1-b-1.png'
         #path1 = r'1a_notredame.jpg'
@@ -119,13 +113,16 @@ class Mouse_Click_Correspondence(object):
         self.img = cv2.imread(path1, 1)
         self.img2 = cv2.imread(path2, 1)
 
+        if self.img is None or self.img2 is None:
+            raise ValueError("Could not read both correspondence images.")
+
         # displaying the image
         cv2.namedWindow("image 1", cv2.WINDOW_NORMAL)
         cv2.imshow('image 1', self.img)
         cv2.namedWindow("image 2", cv2.WINDOW_NORMAL)
         cv2.imshow('image 2', self.img2)
 
-        # setting mouse hadler for the image
+        # setting mouse handler for the image
         # and calling the click_event() function
         cv2.setMouseCallback('image 1', self.click_event)
         cv2.setMouseCallback('image 2', self.click_event2)
@@ -135,6 +132,9 @@ class Mouse_Click_Correspondence(object):
         cv2.waitKey(0)
         # close the window
         cv2.destroyAllWindows()
+
+        if len(self.sx1) != 4 or len(self.sx2) != 4:
+            raise ValueError("Select exactly four points in each image.")
 
         print('sx1 sy1', self.sx1, self.sy1)
         print('sx2 sy2', self.sx2, self.sy2)
@@ -149,6 +149,13 @@ class Mouse_Click_Correspondence(object):
             points2.append((x, y))
 
         points_2 = np.array(points2)
+
+        if (len(np.unique(points_1, axis=0)) != 4 or
+                len(np.unique(points_2, axis=0)) != 4):
+            raise ValueError("Select four distinct points in each image.")
+        if (np.linalg.matrix_rank(np.column_stack((points_1, np.ones(4)))) < 3 or
+                np.linalg.matrix_rank(np.column_stack((points_2, np.ones(4)))) < 3):
+            raise ValueError("Selected points must not all be collinear.")
 
         np.save('p1.npy', points_1)
         np.save('p2.npy', points_2)
@@ -193,7 +200,7 @@ def find_markers(image, template=None):
 
     Args:
         image (numpy.array of uint8): image array.
-        template (numpy.array of unint8): template of the markers
+        template (numpy.array of uint8): template of the markers
     Returns:
         list: List of four (x, y) tuples
             in the order [top-left, bottom-left, top-right, bottom-right]
@@ -228,8 +235,8 @@ def project_imageA_onto_imageB(imageA, imageB, homography):
     compute the homography matrix prior to using this function.
 
     Args:
-        image (numpy.array of uint8): image array
-        image (numpy.array of uint8): image array
+        imageA (numpy.array of uint8): source image array
+        imageB (numpy.array of uint8): destination image array
         homography (numpy.array): Perspective transformation matrix, 3 x 3
     Returns:
         numpy.array: combined image
@@ -271,13 +278,13 @@ def video_frame_generator(filename):
         filename (string): Filename
     """
 
-    # Open file with VideoCapture and set result to 'video'. (add 1 line)
+    # VideoCapture setup is provided; implement the frame-reading loop below.
     video = cv2.VideoCapture(filename)
 
-    # TODO
+    # TODO: Yield each decoded frame in order.
     raise NotImplementedError
 
-    # Close video (release) and yield a 'None' value. (add 2 lines)
+    # Release the video and yield one final None value after all frames.
     video.release()
     yield None
 
@@ -445,14 +452,10 @@ class Image_Mosaic(object):
         :param img_src: Image 1
         :param img_warped: Warped Image
         Output -
-        :return: Output Image Mosiac
+        :return: Output image mosaic
         '''
 
 
         raise NotImplementedError
 
         return im_mos_out
-
-
-
-

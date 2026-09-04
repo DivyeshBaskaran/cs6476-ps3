@@ -1,24 +1,19 @@
 
 """
 CS6476: Problem Set 3 Experiment file
-This script consists  a series of function calls that run the ps3
+This script consists of a series of function calls that run the ps3
 implementation and output images so you can verify your results.
 """
 
 import os
 import numpy as np
 import cv2
-import copy
-import PIL
-from PIL import Image, ImageDraw
-from matplotlib import pyplot as plt
 
-from ps3 import *
 import ps3
 
 IMG_DIR = "input_images"
 VID_DIR = "input_videos"
-OUT_DIR = "./"
+OUT_DIR = "output"
 if not os.path.isdir(OUT_DIR):
     os.makedirs(OUT_DIR)
 
@@ -30,9 +25,13 @@ def helper_for_part_4_and_5(video_name, fps, frame_ids, output_prefix,
     image_gen = ps3.video_frame_generator(video)
 
     image = image_gen.__next__()
+    if image is None:
+        raise ValueError("Could not read any frames from {}".format(video))
     h, w, d = image.shape
 
-    out_path = "ar_{}-{}".format(output_prefix[4:], video_name)
+    out_path = os.path.join(
+        OUT_DIR, "ar_{}-{}".format(output_prefix[4:], video_name)
+    )
     video_out = mp4_video_writer(out_path, (w, h), fps)
 
     # Optional template image
@@ -97,7 +96,9 @@ def mp4_video_writer(filename, frame_size, fps=20):
 
 def save_image(filename, image):
     """Convenient wrapper for writing images to the output directory."""
-    cv2.imwrite(os.path.join(OUT_DIR, filename), image)
+    output_path = os.path.join(OUT_DIR, filename)
+    if not cv2.imwrite(output_path, image):
+        raise IOError("Could not write image to {}".format(output_path))
 
 
 def mark_location(image, pt):
@@ -136,7 +137,7 @@ def part_1():
         for marker in marker_positions:
             mark_location(scene, marker)
 
-        # save_image(img_out, scene)
+        save_image(img_out, scene)
 
 
 def part_2():
@@ -161,7 +162,7 @@ def part_2():
         markers = ps3.find_markers(scene, template)
         image_with_box = ps3.draw_box(scene, markers, 3)
 
-        # save_image(img_out, image_with_box)
+        save_image(img_out, image_with_box)
 
 
 def part_3():
@@ -191,7 +192,7 @@ def part_3():
         projected_img = ps3.project_imageA_onto_imageB(advert, scene,
                                                        homography)
 
-        # save_image(img_out, projected_img)
+        save_image(img_out, projected_img)
 
 
 def part_4_a():
@@ -265,14 +266,33 @@ def part_5_b():
     
 
 def part_6(path1, path2):
-    Mouse_Click_Correspondence().driver(path1, path2)
+    correspondence = ps3.Mouse_Click_Correspondence()
+    correspondence.driver(path1, path2)
+    save_image("ps3-6-a-1.png", correspondence.img)
+    save_image("ps3-6-a-2.png", correspondence.img2)
 
 
 def part_7():
-    ###load previously obtained points
+    # Load the correspondence points generated in Part 6.
     sxx1, sxx2, syy1, syy2 = [], [], [], []
     c1 = np.load('p1.npy')
     c2 = np.load('p2.npy')
+
+    if c1.shape != (4, 2) or c2.shape != (4, 2):
+        raise ValueError(
+            "Part 7 requires exactly four (x, y) points from each image. "
+            "Run part_6(path1, path2) first."
+        )
+    if len(np.unique(c1, axis=0)) != 4 or len(np.unique(c2, axis=0)) != 4:
+        raise ValueError(
+            "Correspondence points must be distinct. "
+            "Run part_6(path1, path2) and select four distinct points per image."
+        )
+    c1_homogeneous = np.column_stack((c1, np.ones(4)))
+    c2_homogeneous = np.column_stack((c2, np.ones(4)))
+    if (np.linalg.matrix_rank(c1_homogeneous) < 3 or
+            np.linalg.matrix_rank(c2_homogeneous) < 3):
+        raise ValueError("Correspondence points must not all be collinear.")
 
     for cc1, cc2 in zip(c1, c2):
         sxx1.append(cc1[0])
@@ -290,9 +310,9 @@ def part_7():
     for x, y in zip(sx2, sy2):
         points2.append((x, y))
 
-    #TODO - Use the previously implemented four point transform to obtain the 3x3 homography matrix by passing in the source and destination points to the function. Ensure
-    #that the order of points1 and points2 correspond accurately to your implementation.
-    homography_parameters = ps3.find_four_point_transform(points2,points1)
+    # Use the student's four-point transform implementation. The point order
+    # must be consistent between the two images.
+    homography_parameters = ps3.find_four_point_transform(points2, points1)
 
     return homography_parameters
 
@@ -311,18 +331,19 @@ def part_9_a(homography_parameters, path1, path2):
     cv2.imshow("Destination Image", im_dst)
     
     
-    im_warped = Image_Mosaic().image_warp_inv(im_src, im_dst, homography_parameters)
+    mosaic = ps3.Image_Mosaic()
+    im_warped = mosaic.image_warp_inv(im_src, im_dst, homography_parameters)
 
 
     cv2.namedWindow("Warped Source Image", cv2.WINDOW_NORMAL)
-    cv2.imwrite(IMG_DIR + '\warped_image_a.jpg', im_warped)
     im_warped = cv2.normalize(im_warped, None, 255, 0, cv2.NORM_MINMAX, cv2.CV_8UC1)
+    save_image("warped_image_a.jpg", im_warped)
     cv2.imshow("Warped Source Image", im_warped)
 
-    im_out_mosaic = Image_Mosaic().output_mosaic(im_src, im_warped)
+    im_out_mosaic = mosaic.output_mosaic(im_src, im_warped)
 
     cv2.namedWindow("Output Mosaic Image", cv2.WINDOW_NORMAL)
-    cv2.imwrite(IMG_DIR + '\image_mosiac_a.jpg', im_out_mosaic)
+    save_image("ps3-9-1.png", im_out_mosaic)
     cv2.imshow("Output Mosaic Image", im_out_mosaic)
 
     cv2.waitKey(0)
@@ -345,15 +366,11 @@ if __name__ == '__main__':
     
     path1 = os.path.join(IMG_DIR, "everest1.jpg")
     path2 = os.path.join(IMG_DIR, "everest2.jpg")
-#     part_6()  # use this when you generate p1.npy and p2.npy
+    # Run Part 6 once to generate p1.npy, p2.npy, and the report screenshots.
+    # part_6(path1, path2)
 
-    #Part 7
-    homography_parameters = part_7()
+    # After selecting valid correspondence points, run Parts 7 and 9.
+    # homography_parameters = part_7()
+    # part_9_a(homography_parameters, path1, path2)
     
-    #Part 9
-    part_9_a(homography_parameters,path1,path2)
-    
-
-
-
 

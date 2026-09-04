@@ -45,7 +45,7 @@ Your main programming task is to complete the API described in `ps3.py`.  The dr
 
 ### Write-Up Instructions
 
-Create `ps3_report.pdf` - a PDF file that shows all your output for the problem set, including images labeled appropriately (by filename, e.g. `ps3-1-a-1.png`) so it is clear which section they are for, as well as a number of written responses necessary to answer some of the questions (as indicated). Please refer to the Latex template for PS3.
+Create `ps3_report.pdf`, a PDF file that shows all required output for the problem set. Label images by filename (for example, `ps3-4-a-1.png`) so it is clear which section they belong to, and include the requested written responses. Please refer to the LaTeX template for PS3. Extract `Report_template.zip` in the project root and run `experiment.py` from the project root; it writes generated images to the template's `output/` directory.
 
 ### How to Submit
 
@@ -68,7 +68,7 @@ Note that your Gradescope submission is your **last** submission, not your best 
 
 The assignment will be graded out of 100 points. Only the last submission before the time limit will be considered. The code portion (autograder) represents **60%** of the grade and the report the remaining **40%**.
 
-The images included in your report must be generated using experiment.py. This file should be set to run as-is to verify your results. **Your report grade will be affected if we cannot reproduce your output images.**
+The images included in your report must be generated using `experiment.py`. Before submission, enable the relevant calls in its `__main__` block so the staff can reproduce your results. Part 6 requires interactive point selection and is therefore disabled by default. **Your report grade will be affected if we cannot reproduce your output images.**
 
 The report grade breakdown is shown in the question heading. As for the code grade, you will be able to see it in the console message you receive when submitting. The coding portion is out of 166 points (so 166/166 gets you the full 60% credit).
 
@@ -88,7 +88,10 @@ The first task is to identify the markers for this Augmented Reality exercise. I
 
 Notice that they contain a cross-section bounded by a circle. The cross-section is useful in that it forms a distinguished corner. In this section, you will create a function/set of functions that can detect these markers, as shown above. You will use the images provided to detect the (x, y) center coordinates of each of these markers in the image. The position should be represented by the center of the marker (where the cross-section is). To approach this problem you should consider using techniques like detecting circles in the image, detecting corners and/or detecting a template.
 
-**Code**: Complete `find_markers(image)`
+**Code**: Complete the following functions:
+
+* `euclidean_distance(p0, p1)`
+* `find_markers(image, template=None)`
 
 You will use the function `mark_location(image, pt)` in experiment.py to create a resulting image that highlights the center of each marker and overlays the marker coordinates in the image. You have lots of flexibility for how you approach this, as a starting point we recommend using template matching.
 
@@ -124,9 +127,9 @@ A blank image and four random marker points are generated. Your output should re
 
 **Report**: This part will only be graded by the autograder. Do not include this part in your report.
  
-### Part 3: Projective Geometry [60]
+## Part 3: Projective Geometry [60]
 
-Now that you know where the billboard markers are located in the scene, we want to add the marketing image. The advertising company requires that their client’s billboard image is visible from all possible angles since you are not just driving straight into the advertisements. Unphased, you know enough about computer vision to introduce projective geometry. The next task will use the information obtained in the previous section to compute a transformation matrix `H`. This matrix will allow you to project a set of points (x, y) to another plane represented by the points (x’, y’) in a 2D view. In other words, we are looking at the following operation:
+Now that you know where the billboard markers are located in the scene, we want to add the marketing image. The advertising company requires that their client’s billboard image is visible from all possible angles since you are not just driving straight into the advertisements. Unfazed, you know enough about computer vision to introduce projective geometry. The next task will use the information obtained in the previous section to compute a transformation matrix `H`. This matrix will allow you to project a set of points (x, y) to another plane represented by the points (x’, y’) in a 2D view. In other words, we are looking at the following operation:
 
 <img width="361" alt="Fig6" src="https://github.gatech.edu/OMSCS6476-Spring2025/PS3/assets/40258/75bf5101-572e-417c-9ee3-f0621739d121">
 
@@ -141,7 +144,7 @@ When implementing `project_imageA_onto_imageB()` you will have to make the desig
 **Code**: Complete the following functions:
 * `get_corners_list()`: Your output is checked to see if it returns the right type and complies the ordering specified in the ps3.py documentation.
 * `find_four_point_transform(src_points, dst_points)`: Random points are generated and, from these, a reference transformation matrix H is calculated. Your output is used to transform the reference points and verify them with a reference solution using the matrix H.
-* `project_imageA_onto_imageB(imageA, imageB, homography)`: Two random images are generated one with all zeros and the second one with a random gradient color configuration. The gradient image is then projected to the black image plane using a reference homography. Your output is then compared to a reference solution using the same similarity function provided in ps3_test.py.
+* `project_imageA_onto_imageB(imageA, imageB, homography)`: Two random images are generated, one with all zeros and the second with a random gradient color configuration. The gradient image is then projected to the black image plane using a reference homography. Your output is compared to a reference solution using the same similarity function provided in `ps3_tests.py`.
 
 **Report**: Report what warping technique you have used and comment on what led you to choose this method.
 
@@ -156,15 +159,11 @@ Besides making all the necessary modifications to make your code more robust, yo
 * First we will start with the following videos.
   * Input: **ps3-4-a.mp4**
   * Input: **ps3-4-b.mp4**
-  * Output: **ps3-4-a-1.png, ps3-4-a-2.png, ps3-
-4-a-3.png, ps3-4-a-4.png, ps3-4-a-5.png, ps3-
-4-a-6.png**
+  * Output: **ps3-4-a-1.png, ps3-4-a-2.png, ps3-4-a-3.png, ps3-4-a-4.png, ps3-4-a-5.png, ps3-4-a-6.png**
 * Now work with noisy videos:
   * Input: **ps3-4-c.mp4**
   * Input: **ps3-4-d.mp4**
-  * Output: **ps3-4-b-1.png, ps3-4-b-2.png, ps3-
-4-b-3.png, ps3-4-b-4.png, ps3-4-b-5.png, ps3-
-4-b-6.png**
+  * Output: **ps3-4-b-1.png, ps3-4-b-2.png, ps3-4-b-3.png, ps3-4-b-4.png, ps3-4-b-5.png, ps3-4-b-6.png**
 
 **Code**: Complete `video_frame_generator(filename)`: A video path is passed to this function. The output is then verified for type and shape. After this, the number of frames counted by repeatedly calling the next() function is compared to the original number of frames.
 
@@ -177,11 +176,11 @@ Now that you have all the pieces, insert your advertisement into the video provi
 * First we will start with the following videos.
   * Input: **ps3-4-a.mp4**
   * Input: **ps3-4-b.mp4**
+  * Output: **ps3-5-a-1.png, ps3-5-a-2.png, ps3-5-a-3.png, ps3-5-a-4.png, ps3-5-a-5.png, ps3-5-a-6.png**
 * Now work with noisy videos:
   * Input: **ps3-4-c.mp4**
   * Input: **ps3-4-d.mp4** - Frames to record: 207, 367, and 737
-  * Output: **ps3-5-b-4.png, ps3-5-b-5.png, ps3-
-5-b-6.png**
+  * Output: **ps3-5-b-1.png, ps3-5-b-2.png, ps3-5-b-3.png, ps3-5-b-4.png, ps3-5-b-5.png, ps3-5-b-6.png**
 
 **Report**: In order to grade your implementation, you should extract a few frames from your last generated video and add them to the corresponding slide in your report.
 
@@ -192,12 +191,14 @@ In the next few tasks, you will be reusing the tools that you have built to stit
 In this part of the project, you have to manually select correspondence points with mouse clicks from two views of the input image. The functions for this task will be provided to you in the class `Mouse_Click_Correspondence(object)`.
 The points selected will have to be used to get the homography parameters. The sensitivity of the result would depend heavily on the accuracy of these correspondence points. Make sure to choose distinctive points in the image that are present in both the views. 
 
-The functions in the class `Mouse_Click_Correspondence(object)` does not return anything and will create 2 numpy files (`p1.npy` and `p2.npy`) which will store the coordinates of the selected correspondence points. 
+The functions in the class `Mouse_Click_Correspondence(object)` do not return anything and will create two NumPy files (`p1.npy` and `p2.npy`) containing the selected correspondence points. Select exactly four distinct points in each image, in corresponding order. The bundled `.npy` files are placeholders; regenerate them by running Part 6 before running Parts 7 and 9.
 
 **Report**: In order to grade your implementation, attach a screenshot of the images with the manually selected points in the corresponding slide in the report.
 
-* Image 1: **ps3-6-a-1**
-* Image 2: **ps3-6-a-2**
+* Image 1: **ps3-6-a-1.png**
+* Image 2: **ps3-6-a-2.png**
+
+The Part 6 helper in `experiment.py` saves these annotated images automatically.
 
 ## Part 7: Image Stitching I (Manual Mosaic) [30]
 
@@ -205,16 +206,16 @@ In this task, you will be completing the code to perform the final image stitchi
 
 **NOTE**: Ensure that you stitch (or attach) the destination image onto the source image and not the other way around. This is purely for the purpose of matching the convention on the autograder while evaluating your code.
 
-**Code**: Complete the following function from the `Image_Mosaic()` class:
+**Code**: Complete the following functions from the `Image_Mosaic()` class:
 * `image_warp_inv()`
 * `output_mosaic()`
 Recall concepts from Projective Geometry section.
 
-**Report**: Place the generated panorama (`image_mosaic_a`) into **ps3-9-1** (9: Image Stitching)
+**Report**: Place the generated panorama (`ps3-9-1.png`) into section 9 (Image Stitching).
 
 ## Part 8: Automatic Correspondence Point Detection
 
-In this task, instead of manually selecting the correspondence points, you will write code to automate this process. The inputs to this task are the two images and the output needs to be the homography matrix of the required transformation. Use Harris Corner Detection to perform this task. The implemented solution must be able to work with RGB images. You should refer to module 4A-L2 to learn about Harris corners.
+In this task, instead of manually selecting the correspondence points, you will write code to automate this process. The inputs to this task are the two images and the output needs to be the homography matrix of the required transformation. Use Harris Corner Detection to perform this task. The provided Harris helper methods accept grayscale arrays (`image_bw`); convert color input images to grayscale before using them. You should refer to Module 4A-L2 to learn about Harris corners.
 
 **Code**: Complete the following functions under the `Automatic_Corner_Detection()` class:
 * `gradients()`
@@ -243,7 +244,7 @@ We want to reiterate our advice about using Numpy indexing methods that can spee
 
 Remember that you should not post code on Piazza. Also, make sure you search the FAQ and Ed to see whether your question has been answered before posting.
 
-There are certain openCV functions that are **not** allowed. So far this is the preliminary list of banned function calls:
+There are certain OpenCV functions that are **not** allowed. So far this is the preliminary list of banned function calls:
 ```
 cv2.findHomography
 cv2.getPerspectiveTransform
@@ -252,11 +253,11 @@ cv2.warpPerspective
 cv2.goodFeaturesToTrack
 cv2.warpAffine
 ```
-Allowed imports functions can be found in FAQs.md
+Allowed imports and functions can be found in the FAQ below.
 
 This list may change as we find more examples so when in doubt please ask. In the event that you are using these functions you will see a warning message in your submission. You will receive zero points if you use any of these functions in the assignment.
 
-The autograder is set to timeout after 60 seconds, which is plenty of time for these small tests to complete (~20 seconds total). If you receive a timeout message it means you need to optimize your code. Additionally, Gradescope has a global quota that is max 10 submissions in a 1h window.
+The autograder timeout is 20 minutes. Individual tests may have shorter limits, so a timeout generally means that you need to optimize your code. Additionally, Gradescope allows at most 10 submissions in a one-hour window.
 
 # FAQ
 
@@ -264,7 +265,7 @@ The autograder is set to timeout after 60 seconds, which is plenty of time for t
 
 Q: Some of the coordinates drawn on the images are outside the image. Am I supposed to fix it? Or should I just write down the coordinates in the report?
 
-A: If the text outbounds the image in a few frames of a video you can leave it as it is. You can then include the coordinates in the report.
+A: If the text extends beyond the image in a few video frames, you can leave it as it is. You can then include the coordinates in the report.
 
 
 ### Part 2:
@@ -275,41 +276,39 @@ A: The rectangle corners have to be in the marker areas.
 
 Q: How should we handle the "ps3-2-c_base.jpg" image that is rotated 90 degrees in terms of "top left" or "bottom right"?
 
-A: you can return the points in the requested order [top-left, bottom-left, top-right, bottom-right] as they appear in the image. And then draw the rectangle.
+A: Return the points in the requested order `[top-left, bottom-left, top-right, bottom-right]` as they appear in the image, and then draw the rectangle.
 
 Q: Draw box errors:
 
-A: Please check if [255, 255, 0] works, or [0, 0, 255].
+A: Use `(0, 0, 255)`, which is red in OpenCV's BGR color order.
 
 
 ### Part 3:
-Q: It seems part 3, 4, 5 all depend on accurately identifying the markers. If one marker fail, will I still receive partial grades even if these questions do not ask for markers directly?
+Q: It seems Parts 3, 4, and 5 all depend on accurately identifying the markers. If one marker fails, will I still receive partial credit even if these questions do not ask for markers directly?
 
-A: The corners should be in the marker area. Part2 through 5: -1 per missed corner. 
+A: The corners should be in the marker area. For Parts 2 through 5, one point is deducted per missed corner.
 
-NOTE: Please make sure the the coordinates passed are in the right order.
+NOTE: Please make sure the coordinates are passed in the right order.
 
 ### Part 4:
-Q: For the video portion of the assignment, will it okay for "a few" frames to glitch out, or do we need to meet the "within-the-rectangles" requirement for 100% of the frames ?
+Q: For the video portion of the assignment, is it okay for "a few" frames to glitch, or do we need to meet the "within-the-rectangles" requirement for 100% of the frames?
 
-A: Ideally, you are expected to meet the requirement for 100%. You won’t loose any points if one or two frames have are off. If we see a lot of them, then there will be a penalty.
+A: Ideally, you are expected to meet the requirement for 100%. You won’t lose any points if one or two frames are off. If we see many incorrect frames, there will be a penalty.
 
 ### Part 5:
 Q: Will the TAs be re-running our code for Part 5 and 6 (Augmented Reality Video)? My code works but it runs so slow (~30 mins for 1 video in part 5).
 
-A: We do run the code. For those parts you should be able to optimize the code to run under 2min.
+A: We do run the code. For those parts, you should optimize the code to run in under two minutes.
 
 ### Part 8:
-There are two parts to the Part 8 Harris Corner Detection. You need both functions to pass the test in Autograder:
-harris_response_map: Follow the algorithm in Module 4A-L2
-Normalize the response map to a 0-1 range after getting it from harris_response_map, so the maximum confidence is 1.0 and easier to debug by converting to percentage.
-nms_maxpool_numpy: 
+There are two main parts to the Part 8 Harris corner detection. You need both functions to pass the autograder tests:
+`harris_response_map`: Follow the algorithm in Module 4A-L2.
+Normalize the response map to a 0–1 range after obtaining it from `harris_response_map`, so the maximum confidence is 1.0 and it is easier to debug as a percentage.
+`nms_maxpool`:
 - Suppress any point below the median
-- maxpool in 2d with padding so that the output of the maxpool is same size as the non-padded Response Map. Use a ksize of 7.
-- Filter out the Response Map to remove points that are not the same in maxpooled response map
-- sort on confidences acquired from the filtered Response Map, get the top k values
-
-Do not change the ransac_homography_matrix apart from the parameters p, s, e.
+- Apply 2D max pooling with padding so that the output is the same size as the unpadded response map. Use a `ksize` of 7.
+- Filter the response map to remove points that are not equal to the corresponding value in the max-pooled response map.
+- Sort the confidences from the filtered response map and return the top `k` values.
 
 While using sobel filter and gaussian blur, make sure to add padding of 0's before doing the filtering.
 
@@ -365,45 +364,45 @@ Gaussian Blur after Padding (padding removed afterward blurring) provides a much
 
 Q: What packages are allowed to be imported?
 
-A: ```"numpy", "scipy", "cv2", "scipy.ndimage", "scipy.ndimage.rotate", "matplotlib", "math", "itertools", "itertools.combinations", "collections", "random", "enum", "time"```
+A: See the complete allowlist below.
 
 Q: What functions are allowed?
 
-A: Few of the functions(that students have asked/used in the previous semesters) that are allowed are below.  
-But understand these functions before you use them.
-```cv2.matchTemplate, numpy.rot90, cv2.pyrDown(), cv2.remap, SimpleBlobDetector, all linalg functions, cv2.fillPoly, cv2.cornerEigenValsAndVecs, approxPolyDP, scipy.ndimage.rotate...```
+A: Some functions that students have asked about in previous semesters are listed below. Understand these functions before using them.
 
-If you use cv2.remap, be sure to use the keyward arg for destination, as assignment may not always work, ex. cv2.remap(...,dst=imageB_copy,...)
+```text
+cv2.matchTemplate, numpy.rot90, cv2.pyrDown, cv2.remap,
+cv2.SimpleBlobDetector, NumPy linear algebra functions, cv2.fillPoly,
+cv2.cornerEigenValsAndVecs, cv2.approxPolyDP, scipy.ndimage.rotate
+```
+
+If you use `cv2.remap`, be sure to use the keyword argument for the destination, as assignment may not always work, for example, `cv2.remap(..., dst=imageB_copy, ...)`.
 
 Q: What is the order for the corners?
 
-A: ```[top-left, bottom-left, top-right, bottom-right]```
+A: `[top-left, bottom-left, top-right, bottom-right]`
 
 Q: What colour should I use for draw_box?
 
 A: Red.
 
-Q. What is the video grading criteria?
+Q: What are the video grading criteria?
 
-A: You need to be within 2 pixel tolerance at least 80% of the times. For the rest of the cases, it will be partially graded.
+A: Marker locations need to be within a 2-pixel tolerance in at least 80% of frames. The remaining cases will receive partial credit.
 
-NOTE:
-Below is the allowed imports for PS3
-`"numpy", "scipy", "cv2", "scipy.ndimage", "scipy.stats", "scipy.ndimage.rotate",
+NOTE: The following modules, submodules, and named functions are allowed for PS3:
+
+```text
+"numpy", "scipy", "cv2", "scipy.ndimage", "scipy.stats", "scipy.ndimage.rotate",
 "matplotlib", "math", "itertools", "itertools.combinations", "collections",
 "random", "enum", "time", 
 "scipy.cluster", "matplotlib.pyplot", "scipy.cluster.vq.kmeans",
 "numpy.linalg", "operator.itemgetter", "scipy.optimize",
-"scipy.signal", "cv2.filter2d",
+"scipy.signal", "cv2.filter2D",
 "scipy.spatial.distance", "scipy.cluster.vq.kmeans2", "scipy.signal.convolve2d",
 "scipy.ndimage.interpolation.rotate",
-"PIL", "typing", "typing.Tuple", cv2.findContours
-cv2.minEnclosingCircle
-cv2.cornerHarris (for P9 ONLY)
-`
+"PIL", "typing", "typing.Tuple", "cv2.findContours",
+"cv2.minEnclosingCircle", "cv2.cornerHarris" (for Part 9 only)
+```
 
-What this means is that you can only do
-```import xyz as abc```
-Where `xyz` HAS to be from one of the functions above. 
-
-Gradescope timeout: Please check if there is a function in your code that is taking very long to run and optimize it. Autograder runs your code on 5-10 samples, and timeout is set at 20 mins. 
+This list contains both importable modules and specifically allowed functions. You may import only the listed modules or names; for example, `import numpy as np` or `from scipy.signal import convolve2d`.

@@ -3,7 +3,7 @@ CS6476: Problem Set 3 Tests
 
 In this script you will find some simple tests that will help you
 determine if your implementation is correct. However please note that the 
-autograder tests are more comprehensive and passing these tests does not guarentee 
+autograder tests are more comprehensive and passing these tests does not guarantee
 that it will pass the autograder. In this collection of tests your code output will be
 tested to verify if the correct data type is returned. Additionally,
 there are a couple of examples with sample answers to guide you better
