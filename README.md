@@ -312,21 +312,24 @@ Normalize the response map to a 0–1 range after obtaining it from `harris_resp
 
 While using sobel filter and gaussian blur, make sure to add padding of 0's before doing the filtering.
 
-Without padding with 0, blurring causes the edges of the image to have higher values causing corners to be detected on the edges of the image. I ran a few tests showing this effect and here are some results
-"image":
+Without padding with 0, blurring causes the edges of the image to have higher values causing corners to be detected on the edges of the image. I ran a few tests showing this effect and here are some results.
 
-```[[0. 0. 0. 0. 0. 0. 0.]
+Image:
+
+```text
+[[0. 0. 0. 0. 0. 0. 0.]
  [0. 0. 0. 0. 0. 0. 0.]
  [0. 0. 0. 0. 0. 0. 0.]
  [0. 0. 0. 1. 0. 0. 0.]
  [0. 0. 0. 0. 0. 0. 0.]
  [0. 0. 0. 0. 0. 0. 0.]
- [0. 0. 0. 0. 0. 0. 0.]] 
- ```
+ [0. 0. 0. 0. 0. 0. 0.]]
+```
 
- Gaussian Blur without padding
- ```
- [[0.06651863 0.03675723 0.03903017 0.03981863 0.03903017 0.03675723
+Gaussian blur without padding:
+
+```text
+[[0.06651863 0.03675723 0.03903017 0.03981863 0.03903017 0.03675723
   0.06651863]
  [0.03675723 0.02031151 0.0215675  0.0220032  0.0215675  0.02031151
   0.03675723]
@@ -343,8 +346,11 @@ Without padding with 0, blurring causes the edges of the image to have higher va
 ```
 
 You can see that the corners of the image have higher value than the centers leading to problems.
-Gaussian Blur after Padding (padding removed afterward blurring) provides a much smoother blurring:
-```[[0.01662966 0.01837862 0.01951509 0.01990932 0.01951509 0.01837862
+
+Gaussian blur after padding (with the padding removed afterward) provides much smoother blurring:
+
+```text
+[[0.01662966 0.01837862 0.01951509 0.01990932 0.01951509 0.01837862
   0.01662966]
  [0.01837862 0.02031151 0.0215675  0.0220032  0.0215675  0.02031151
   0.01837862]
@@ -358,7 +364,7 @@ Gaussian Blur after Padding (padding removed afterward blurring) provides a much
   0.01837862]
  [0.01662966 0.01837862 0.01951509 0.01990932 0.01951509 0.01837862
   0.01662966]]
-  ```
+```
 
 ### Autograder:
 
