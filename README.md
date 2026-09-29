@@ -43,6 +43,22 @@ Obtain the starter code from the PS3 GitHub repo.
 
 Your main programming task is to complete the API described in `ps3.py`.  The driver program `experiment.py` helps to illustrate the intended use and will output the files needed for the write-up.
 
+### Local Testing
+
+Run all provided local tests from the project root with:
+
+```bash
+python ps3_tests.py
+```
+
+To run only the Part 8 Harris corner detection tests, use:
+
+```bash
+python -m unittest ps3_tests.Part8Tests -v
+```
+
+The local tests are intended to help with debugging. The Gradescope tests are more comprehensive, so passing all local tests does not guarantee full autograder credit.
+
 ### Write-Up Instructions
 
 Create `ps3_report.pdf`, a PDF file that shows all required output for the problem set. Label images by filename (for example, `ps3-4-a-1.png`) so it is clear which section they belong to, and include the requested written responses. Please refer to the LaTeX template for PS3. Extract `Report_template.zip` in the project root and run `experiment.py` from the project root; it writes generated images to the template's `output/` directory.

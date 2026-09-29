@@ -237,5 +237,142 @@ class AssignmentTests(unittest.TestCase):
         self.assertTrue(similarity >= acceptable_ssim, msg=error_msg)
 
 
+class Part8Tests(unittest.TestCase):
+    """Small, stage-by-stage tests for the Part 8 Harris detector.
+
+    Run only these tests with:
+        python -m unittest ps3_tests.Part8Tests -v
+
+    These tests use synthetic arrays for debugging. Passing them does not
+    guarantee that an implementation will pass the full autograder.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.image_bw = np.array([
+            [1., 0., 0., 0., 0., 0., 1.],
+            [0., 1., 0., 0., 0., 1., 0.],
+            [0., 0., 1., 0., 1., 0., 0.],
+            [0., 0., 0., 1., 0., 0., 0.],
+            [0., 0., 1., 0., 1., 0., 0.],
+            [0., 1., 0., 0., 0., 1., 0.],
+            [1., 0., 0., 0., 0., 0., 1.],
+        ], dtype=np.float32)
+
+        cls.sobel_x = np.array([
+            [-1, 0, 1],
+            [-2, 0, 2],
+            [-1, 0, 1],
+        ], dtype=np.float32)
+        cls.sobel_y = np.array([
+            [-1, -2, -1],
+            [0, 0, 0],
+            [1, 2, 1],
+        ], dtype=np.float32)
+
+    @classmethod
+    def reference_gradients(cls):
+        image = cls.image_bw.astype(np.float64)
+        ix = cv2.filter2D(image, -1, cls.sobel_x,
+                          borderType=cv2.BORDER_CONSTANT)
+        iy = cv2.filter2D(image, -1, cls.sobel_y,
+                          borderType=cv2.BORDER_CONSTANT)
+        return ix, iy
+
+    @classmethod
+    def reference_moments(cls, ksize, sigma):
+        ix, iy = cls.reference_gradients()
+        blur_args = ((ksize, ksize), sigma)
+        sx2 = cv2.GaussianBlur(ix * ix, *blur_args, sigmaY=sigma,
+                               borderType=cv2.BORDER_CONSTANT)
+        sy2 = cv2.GaussianBlur(iy * iy, *blur_args, sigmaY=sigma,
+                               borderType=cv2.BORDER_CONSTANT)
+        sxsy = cv2.GaussianBlur(ix * iy, *blur_args, sigmaY=sigma,
+                                borderType=cv2.BORDER_CONSTANT)
+        return sx2, sy2, sxsy
+
+    def test_part8_gradients(self):
+        detector = ps3.Automatic_Corner_Detection()
+        expected_ix, expected_iy = self.reference_gradients()
+        ix, iy = detector.gradients(self.image_bw.copy())
+
+        self.assertEqual(np.asarray(ix).shape, self.image_bw.shape,
+                         msg="Ix must have the same shape as image_bw.")
+        self.assertEqual(np.asarray(iy).shape, self.image_bw.shape,
+                         msg="Iy must have the same shape as image_bw.")
+        np.testing.assert_allclose(
+            ix, expected_ix, atol=0.01,
+            err_msg="Ix is incorrect. Check the x Sobel filter and zero padding.")
+        np.testing.assert_allclose(
+            iy, expected_iy, atol=0.01,
+            err_msg="Iy is incorrect. Check the y Sobel filter and zero padding.")
+
+    def test_part8_second_moments(self):
+        detector = ps3.Automatic_Corner_Detection()
+        ksize, sigma = 7, 3
+        expected = self.reference_moments(ksize, sigma)
+        actual = detector.second_moments(
+            self.image_bw.copy(), ksize=ksize, sigma=sigma)
+
+        names = ("Sxx", "Syy", "Sxy")
+        for name, result, reference in zip(names, actual, expected):
+            self.assertEqual(
+                np.asarray(result).shape, self.image_bw.shape,
+                msg="{} must have the same shape as image_bw.".format(name))
+            np.testing.assert_allclose(
+                result, reference, atol=0.01,
+                err_msg=("{} is incorrect. Check the gradient products, "
+                         "Gaussian parameters, return order, and zero padding."
+                         .format(name)))
+
+    def test_part8_harris_response_map(self):
+        detector = ps3.Automatic_Corner_Detection()
+        ksize, sigma, alpha = 7, 5, 0.05
+        sx2, sy2, sxsy = self.reference_moments(ksize, sigma)
+        expected = sx2 * sy2 - sxsy ** 2
+        expected -= alpha * (sx2 + sy2) ** 2
+        expected -= np.min(expected)
+        expected /= np.max(expected)
+
+        response = np.asarray(detector.harris_response_map(
+            self.image_bw.copy(), ksize=ksize, sigma=sigma, alpha=alpha))
+
+        self.assertEqual(response.shape, self.image_bw.shape,
+                         msg="The response map must match the input shape.")
+        self.assertTrue(np.all(np.isfinite(response)),
+                        msg="The response map contains NaN or infinity.")
+        self.assertGreaterEqual(np.min(response), -1e-6,
+                                msg="Normalize the final response map to [0, 1].")
+        self.assertLessEqual(np.max(response), 1.0 + 1e-6,
+                             msg="Normalize the final response map to [0, 1].")
+        np.testing.assert_allclose(
+            response, expected, atol=0.01,
+            err_msg=("The Harris response is incorrect. Check det(M), trace(M), "
+                     "parameter forwarding, and final min-max normalization."))
+
+    def test_part8_nms_maxpool(self):
+        detector = ps3.Automatic_Corner_Detection()
+        response = np.zeros((15, 15), dtype=np.float64)
+        response[2, 2] = 0.8
+        response[2, 12] = 0.9
+        response[12, 7] = 1.0
+
+        # These nearby, lower-scoring responses should be suppressed.
+        response[3, 2] = 0.7
+        response[3, 12] = 0.6
+        response[11, 7] = 0.5
+
+        x, y = detector.nms_maxpool(response.copy(), k=3, ksize=7)
+        points = {(int(px), int(py)) for px, py in zip(x, y)}
+        expected_points = {(2, 2), (12, 2), (7, 12)}
+
+        self.assertEqual(len(x), 3, msg="nms_maxpool should return k x-values.")
+        self.assertEqual(len(y), 3, msg="nms_maxpool should return k y-values.")
+        self.assertEqual(
+            points, expected_points,
+            msg=("Incorrect NMS points. Check median thresholding, padded "
+                 "7x7 max pooling, confidence sorting, and x/y ordering."))
+
+
 if __name__ == "__main__":
     unittest.main()
