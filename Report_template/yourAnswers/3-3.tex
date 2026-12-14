@@ -1,0 +1,3 @@
+% Report what wrapping technique you have used and comment on what led you to choosing this method.
+
+In this project, Backward warping is the better technique. This is because it will account for scaling issues. The cases where the source image is being projected on to an area that is bigger than the source image, the projection will have gaps since the number of pixels in the projection will be the same as the number of pixels in the source. However, using backwards warping, all of the pixels will be filled and resolved using bilinear interpolation. This will result in a more complete projection since there will be no gaps.

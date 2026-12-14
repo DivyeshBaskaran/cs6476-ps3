@@ -45,11 +45,25 @@ def helper_for_part_4_and_5(video_name, fps, frame_ids, output_prefix,
 
     frame_num = 1
 
+    # Consecutive video frames move only a little, so track each marker near
+    # its previous position instead of repeating the full multi-scale/
+    # rotation search every frame. This assumption only holds for a genuine
+    # video sequence, which is why it lives here rather than inside
+    # find_markers() itself -- see ps3.track_markers().
+    prev_markers, prev_sizes = ps3._find_markers_with_sizes(image, template)
+    markers = prev_markers
+
     while image is not None:
 
         print("Processing frame {}".format(frame_num))
 
-        markers = ps3.find_markers(image, template)
+        if frame_num > 1:
+            tracked, tracked_sizes = ps3.track_markers(image, prev_markers, prev_sizes, template)
+            if tracked is None:
+                markers, sizes = ps3._find_markers_with_sizes(image, template)
+            else:
+                markers, sizes = tracked, tracked_sizes
+            prev_markers, prev_sizes = markers, sizes
 
         if is_part5:
             homography = ps3.find_four_point_transform(src_points, markers)
@@ -349,6 +363,27 @@ def part_9_a(homography_parameters, path1, path2):
     cv2.waitKey(0)
 
 
+def part_9_b(path1, path2):
+    """Part 9: automatic correspondence (Harris corners) + RANSAC homography,
+    in place of the manual Part 6/7 clicking. Saves ps3-9-2.png.
+    """
+    print("\nPart 9b:")
+
+    im_src = cv2.imread(path1, 1)
+    im_dst = cv2.imread(path2, 1)
+
+    homography, src_points, dst_points, inliers = ps3.find_correspondence_ransac(
+        im_dst, im_src)
+    print("Matched {} correspondences, {} RANSAC inliers".format(
+        len(src_points), int(inliers.sum())))
+
+    mosaic = ps3.Image_Mosaic()
+    im_warped = mosaic.image_warp_inv(im_src, im_dst, homography)
+    im_out_mosaic = mosaic.output_mosaic(im_src, im_warped)
+
+    save_image("ps3-9-2.png", im_out_mosaic)
+
+
 
 
 
@@ -367,10 +402,12 @@ if __name__ == '__main__':
     path1 = os.path.join(IMG_DIR, "everest1.jpg")
     path2 = os.path.join(IMG_DIR, "everest2.jpg")
     # Run Part 6 once to generate p1.npy, p2.npy, and the report screenshots.
-    # part_6(path1, path2)
+    part_6(path1, path2)
 
     # After selecting valid correspondence points, run Parts 7 and 9.
-    # homography_parameters = part_7()
-    # part_9_a(homography_parameters, path1, path2)
-    
+    homography_parameters = part_7()
+    part_9_a(homography_parameters, path1, path2)
+
+    part_9_b(path1, path2)
+
 
